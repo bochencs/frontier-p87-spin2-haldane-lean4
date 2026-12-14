@@ -58,25 +58,21 @@ def path (param : ℝ) (vec : State (ZMod L)) : State (ZMod L) :=
   ((1 - param : ℝ) : ℂ) • hamiltonian vec + (param : ℂ) • heisenberg vec
 
 theorem projector_gap (len : 9 ≤ L) :
-    (∃ vec : State (ZMod L), vec ≠ 0 ∧ path 0 vec = 0) ∧
+    GapAt (path (L := L) 0) 0 (3 / 16) ∧
     (∀ vec : State (ZMod L), 3 / 16 * (dot vec (path 0 vec)).re ≤
-      (dot vec (path 0 (path 0 vec))).re) ∧
-    (∀ vec : State (ZMod L), vec ≠ 0 → ∀ ev : ℂ, path 0 vec = ev • vec →
-      ev.im = 0 ∧ (ev = 0 ∨ 3 / 16 ≤ ev.re)) := by
-  simpa [path] using endpoint_of_four four_site len
+      (dot vec (path 0 (path 0 vec))).re) := by
+  rw [show path (L := L) 0 = hamiltonian by funext vec; simp [path]]
+  exact endpoint_of_four four_site len
 
 def UniformGap (param gap : ℝ) : Prop :=
   param ∈ Set.Icc (0 : ℝ) 1 ∧ 0 < gap ∧ ∃ cutoff : ℕ, ∀ size : ℕ, [NeZero size] →
-    cutoff ≤ size → Even size → ∃ energy : ℝ,
-      (∃ vec : State (ZMod size), vec ≠ 0 ∧ path param vec = (energy : ℂ) • vec) ∧
-      (∀ vec : State (ZMod size), vec ≠ 0 → ∀ ev : ℂ, path param vec = ev • vec →
-        ev.im = 0 ∧ (ev = energy ∨ energy + gap ≤ ev.re))
+    cutoff ≤ size → Even size → ∃ e₀ : ℝ,
+      (param = 0 → e₀ = 0) ∧ GapAt (path (L := size) param) e₀ gap
 
 theorem frontier_projector : UniformGap 0 (3 / 16) := by
   refine ⟨by norm_num, by norm_num, 9, ?_⟩
   intro size inst len _
-  obtain ⟨groundState, _, spectrum⟩ := projector_gap len
-  exact ⟨0, by simpa using groundState, by simpa using spectrum⟩
+  exact ⟨0, fun _ => rfl, (projector_gap len).1⟩
 
 #print axioms all_blocks
 #print axioms four_site

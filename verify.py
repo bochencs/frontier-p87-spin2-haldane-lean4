@@ -23,7 +23,8 @@ def check_sources():
     project = ROOT / 'lean'
     require((project / 'lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.35.0',
             'unexpected toolchain')
-    log = (ROOT / 'lean_verification_output.txt').read_text()
+    log = (ROOT / 'proof_verification_output.txt').read_text()
+    require(log.startswith('Lean (version 4.35.0,'), 'replay toolchain')
     require('Build completed successfully' in log and 'error:' not in log, 'build')
     forbidden = re.compile(r'\b(sorry|admit|native_decide|axiom|unsafe|implemented_by|'
                            r'ofReduceBool|ofReduceNat|sorryAx|extern|run_tac)\b')
@@ -37,7 +38,8 @@ def check_sources():
     for num in range(17):
         source = (project / 'P87' / f'Block{num}.lean').read_text()
         require(f'P87.runBlock {num} = true := by decide +kernel' in source, f'block {num}')
-    for name in ('casimir_projector', 'ground_exists', 'spectral_gap', 'all_blocks',
+    for name in ('casimir_projector', 'ground_exists', 'spectral_gap', 'H_squared',
+                 'constant_excitation', 'chain_gap', 'endpoint_of_four', 'all_blocks',
                  'four_site', 'projector_gap', 'frontier_projector'):
         require(f"'P87.{name}' depends on axioms: [propext, Classical.choice, Quot.sound]"
                 in log, name)
@@ -47,6 +49,7 @@ def check_sources():
 
 def check_casimir():
     pairs = list(product(SPINS, repeat=2))
+    row_sums = dict.fromkeys(pairs, 0)
     for source in pairs:
         column = {pair: int(pair == source) for pair in pairs}
         for shift in (0, 2, 6, 12):
@@ -58,6 +61,8 @@ def check_casimir():
         for pair, value in column.items():
             target = 40320 * prod(comb(4, idx) for idx in source) if sum(pair) == sum(source) else 0
             require(value * comb(8, sum(pair)) == target, 'Casimir polynomial')
+            row_sums[pair] += value
+    require(all(total == 40320 for total in row_sums.values()), 'constant bond eigenstate')
 
 
 def sector(num):
@@ -123,7 +128,7 @@ def main():
     diagonal = [(280 - loss) // 35 for loss in (175, 35, 175)]
     require(diagonal == [3, 7, 3] and 16 - sum(diagonal) == 3, 'transfer')
     print('Verified source hygiene, replay coverage, 625 Casimir entries and 17 sectors.')
-    print(f'Positive rank: {sum(ranks)}. Projector gap: 3/16.')
+    print(f'Positive rank: {sum(ranks)}. Projector gap lower bound: 3/16.')
 
 
 if __name__ == '__main__':

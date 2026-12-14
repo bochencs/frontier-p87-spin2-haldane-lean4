@@ -1,0 +1,67 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+⚠ [9047/9073] Built P87.Checker (89s)
+warning: P87/Checker.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9048/9073] Built P87.Model (95s)
+warning: P87/Model.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: P87/Model.lean:114:0: 'P87.casimir_projector' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: P87/Model.lean:412:0: 'P87.ground_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [9049/9073] Built P87.Natural (35s)
+✔ [9050/9073] Built P87.Sound (39s)
+✔ [9051/9073] Built P87.Block15 (27s)
+✔ [9052/9073] Built P87.Block16 (27s)
+✔ [9053/9073] Built P87.Block14 (28s)
+✔ [9054/9073] Built P87.Block13 (24s)
+✔ [9055/9073] Built P87.Block12 (33s)
+✔ [9056/9073] Built P87.Block11 (39s)
+✔ [9057/9073] Built P87.Block10 (48s)
+✔ [9058/9073] Built P87.Block9 (57s)
+✔ [9059/9073] Built P87.Block5 (37s)
+✔ [9060/9073] Built P87.Block7 (56s)
+✔ [9061/9073] Built P87.Block8 (62s)
+✔ [9062/9073] Built P87.Block6 (47s)
+✔ [9063/9073] Built P87.Block1 (28s)
+✔ [9064/9073] Built P87.Block2 (28s)
+✔ [9065/9073] Built P87.Block3 (29s)
+✔ [9066/9073] Built P87.Block4 (32s)
+✔ [9067/9073] Built P87.Block0 (26s)
+✔ [9068/9073] Built P87.Decode (27s)
+✔ [9069/9073] Built P87.Local (26s)
+✔ [9070/9073] Built P87.Energy (100s)
+ℹ [9071/9073] Built P87.Transfer (50s)
+info: P87/Transfer.lean:282:0: 'P87.spectral_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: P87/Transfer.lean:283:0: 'P87.H_squared' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: P87/Transfer.lean:284:0: 'P87.constant_excitation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: P87/Transfer.lean:285:0: 'P87.chain_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: P87/Transfer.lean:286:0: 'P87.endpoint_of_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [9072/9073] Built P87 (29s)
+info: P87.lean:77:0: 'P87.all_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: P87.lean:78:0: 'P87.four_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: P87.lean:79:0: 'P87.projector_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: P87.lean:80:0: 'P87.frontier_projector' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (9073 jobs).
+replaying P87.Block12
+replaying P87.Block5
+replaying P87.Model
+replaying P87.Sound
+replaying P87.Block9
+replaying P87.Transfer
+replaying P87.Block11
+replaying P87.Decode
+replaying P87.Block0
+replaying P87.Natural
+replaying P87.Block13
+replaying P87.Block10
+replaying P87.Block8
+replaying P87.Block2
+replaying P87.Checker
+replaying P87.Block15
+replaying P87.Block3
+replaying P87.Block1
+replaying P87.Block4
+replaying P87.Block14
+replaying P87.Block16
+replaying P87.Local
+replaying P87.Energy
+replaying P87.Block6
+replaying P87.Block7
+replaying P87

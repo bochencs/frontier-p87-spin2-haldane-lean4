@@ -218,18 +218,71 @@ theorem spectral_gap (cert : FourPSD) (len : 9 ≤ L) (vec : State (ZMod L))
   · exact Or.inl (Complex.ext ((mul_eq_zero.mp zero.symm).resolve_right pos.ne') im)
   exact Or.inr (le_of_mul_le_mul_right bound positive)
 
-#print axioms spectral_gap
 theorem H_squared (cert : FourPSD) (len : 9 ≤ L) (vec : State (ZMod L)) :
     3 / 16 * (dot vec (hamiltonian vec)).re ≤
       (dot vec (hamiltonian (hamiltonian vec))).re := by
   rw [← H_adjoint len vec (hamiltonian vec)]
   exact ring_bound cert len vec
+
+def GapAt (op : State (ZMod L) → State (ZMod L)) (e₀ gap : ℝ) : Prop :=
+  (∃ vec, vec ≠ 0 ∧ op vec = (e₀ : ℂ) • vec) ∧
+  ∃ e₁ : ℝ, e₀ < e₁ ∧ gap ≤ e₁ - e₀ ∧
+    (∃ vec, vec ≠ 0 ∧ op vec = (e₁ : ℂ) • vec) ∧
+    ∀ vec, vec ≠ 0 → ∀ ev : ℂ, op vec = ev • vec →
+      ev.im = 0 ∧ (ev = (e₀ : ℂ) ∨ e₁ ≤ ev.re)
+
+theorem constant_excitation :
+    (1 : State (ZMod L)) ≠ 0 ∧ hamiltonian (1 : State (ZMod L)) = (L : ℂ) • (1 : State (ZMod L)) := by
+  have fixed (pos : ZMod L) : periodic pos 1 = 1 := by
+    funext cfg
+    simp only [periodic, bond, Pi.one_apply, mul_one, ← Rat.cast_sum, mass_sum, Rat.cast_one]
+  refine ⟨one_ne_zero, ?_⟩
+  funext cfg
+  simp [hamiltonian, fixed, ZMod.card]
+
+theorem chain_gap (cert : FourPSD) (len : 9 ≤ L) :
+    GapAt (hamiltonian (L := L)) 0 (3 / 16) := by
+  let operator : Module.End ℂ (State (ZMod L)) := {
+    toFun := hamiltonian
+    map_add' := by
+      intro src tgt
+      funext cfg
+      simp [hamiltonian, periodic, bond, mul_add, sum_add_distrib]
+    map_smul' := by
+      intro scalar vec
+      funext cfg
+      simp [hamiltonian, periodic, bond, mul_sum, mul_left_comm] }
+  let excited := {ev : ℂ | 0 < ev.re ∧ ∃ vec : State (ZMod L),
+    vec ≠ 0 ∧ hamiltonian vec = ev • vec}
+  have finite : excited.Finite := by
+    apply operator.finite_hasEigenvalue.subset
+    rintro ev ⟨_, vec, ne, eq⟩
+    exact Module.End.hasEigenvalue_of_hasEigenvector (x := vec)
+      ⟨Module.End.mem_eigenspace_iff.mpr eq, ne⟩
+  have nonempty : excited.Nonempty := by
+    refine ⟨L, ?_, 1, constant_excitation⟩
+    simpa using (show (0 : ℝ) < L by positivity)
+  obtain ⟨first, ⟨pos, vec, ne, eq⟩, least⟩ := Set.exists_min_image excited Complex.re finite nonempty
+  obtain ⟨realFirst, bound⟩ := spectral_gap cert len vec ne first eq
+  have nz : first ≠ 0 := by intro zero; simp [zero] at pos
+  refine ⟨by simpa using ground_exists len, first.re, pos, by simpa using bound.resolve_left nz,
+    ⟨vec, ne, ?_⟩, ?_⟩
+  · rwa [show (first.re : ℂ) = first from Complex.ext rfl realFirst.symm]
+  intro other nonzero ev eigen
+  obtain ⟨realEv, zero | lower⟩ := spectral_gap cert len other nonzero ev eigen
+  · exact ⟨realEv, Or.inl (by simpa using zero)⟩
+  exact ⟨realEv, Or.inr (least ev ⟨lt_of_lt_of_le (by norm_num) lower, other, nonzero, eigen⟩)⟩
+
 theorem endpoint_of_four (cert : FourPSD) (len : 9 ≤ L) :
-    (∃ vec : State (ZMod L), vec ≠ 0 ∧ hamiltonian vec = 0) ∧
+    GapAt (hamiltonian (L := L)) 0 (3 / 16) ∧
     (∀ vec : State (ZMod L), 3 / 16 * (dot vec (hamiltonian vec)).re ≤
-      (dot vec (hamiltonian (hamiltonian vec))).re) ∧
-    (∀ vec : State (ZMod L), vec ≠ 0 → ∀ ev : ℂ, hamiltonian vec = ev • vec →
-      ev.im = 0 ∧ (ev = 0 ∨ 3 / 16 ≤ ev.re)) :=
-  ⟨ground_exists len, H_squared cert len, spectral_gap cert len⟩
+      (dot vec (hamiltonian (hamiltonian vec))).re) :=
+  ⟨chain_gap cert len, H_squared cert len⟩
+
+#print axioms spectral_gap
+#print axioms H_squared
+#print axioms constant_excitation
+#print axioms chain_gap
+#print axioms endpoint_of_four
 end
 end P87

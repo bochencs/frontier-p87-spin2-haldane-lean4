@@ -9,7 +9,7 @@ $$
 \operatorname{spec}(H)\subseteq\{0\}\cup\{x\in\mathbb R:x\ge3/16\}.
 $$
 
-The proof uses all magnetic sectors. No uniqueness of the ground state is required.
+Both $e_0=0$ and $e_1=\min\{\lambda\in\operatorname{spec}(H):\lambda>0\}$ are attained by nonzero eigenvectors, with $3/16\le e_1-e_0\le L$. The proof uses all magnetic sectors. No uniqueness of the ground state is required.
 
 ## Coordinates
 
@@ -78,3 +78,9 @@ $$
 $$
 
 Here $R_0=\langle f,Hf\rangle$. Self-adjointness gives the square inequality. For a nonzero eigenvector the eigenvalue is real and nonnegative, and $16\lambda^2\ge3\lambda$ implies $\lambda=0$ or $\lambda\ge3/16$. The cutoff and bound are independent of parity and length.
+
+## Attainment of the first excitation
+
+Let $u(x)=1$ for every configuration. By `mass_sum`, each row of a bond projector sums to one, so $P_i u=u$. Thus `constant_excitation` gives $Hu=Lu$ with $u\ne0$. Since $L\ge9$, this supplies a positive eigenvalue, not a claim that $L$ is the smallest one.
+
+In `chain_gap`, the bond sums define a complex linear endomorphism of the finite-dimensional configuration space. Its eigenvalue set is finite by `Module.End.finite_hasEigenvalue`. Among eigenvalues with positive real part and a nonzero eigenvector, `Set.exists_min_image` selects one with minimal real part. The spectral estimate shows that this eigenvalue is real, so its real part $e_1$ is itself attained and satisfies $e_1\ge3/16$. Every other eigenvalue is either zero or at least $e_1$. Together with the ground state, these are exactly the conditions of `GapAt` at zero. `UniformGap` allows the two energies to depend on length, while keeping the lower bound and cutoff fixed.

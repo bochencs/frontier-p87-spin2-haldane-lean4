@@ -111,7 +111,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "P87Haldane",
+ "name": "P87",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }

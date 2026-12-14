@@ -1,4 +1,4 @@
-name = "P87Haldane"
+name = "P87"
 version = "0.1.0"
 defaultTargets = ["P87"]
 
